@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "projectId": "prj_mxbmmlin8691b6ae50a4",
+  "title": "Relais de webhooks Stripe et GitHub avec rejeu",
+  "url": "https://kodrudder.com",
+  "pulledAt": "2026-12-06T17:25:52.494Z",
+  "files": {
+    "AGENTS.md": {
+      "hash": "54e254fbcc9724652394d4e3ca1a83022b7212a6876f1e3f7b7a352d953176ce"
+    },
+    "CLAUDE.md": {
+      "hash": "63bc70e8bde0d4537d28b1801d29de7a802dcb405a6d125ee97463d99100e7f6"
+    },
+    "docs/kodrudder/00-a-lire-dabord.md": {
+      "hash": "a542cb13aa966a85f43ecb17b31796f6cd34a062100a2cc35da6ac2137826a34",
+      "sectionKey": "synthese"
+    },
+    "docs/kodrudder/01-cadrage.md": {
+      "hash": "a51a5f3b359e4a797a9f8a3142bb0c491aee9d53235d3488928ea858e0f61910",
+      "sectionKey": "cadrage"
+    },
+    "docs/kodrudder/02-regles-et-criteres.md": {
+      "hash": "d45bc971e8a45c12aaa018d20baaebe2812dba552b45a1754737fe2d46672736",
+      "sectionKey": "regles"
+    },
+    "docs/kodrudder/03-parcours-et-ecrans.md": {
+      "hash": "4f54ee05b102c9700aed338c0a9316f3a8778b8a392601fb0c8fa6a05d7c6cc4",
+      "sectionKey": "parcours"
+    },
+    "docs/kodrudder/04-architecture-et-donnees.md": {
+      "hash": "b4e62453b12ba16420ce7a7e17ceab8ac2f4b6c9932c5a66795b44d6a2de6fbf",
+      "sectionKey": "donnees"
+    },
+    "docs/kodrudder/05-api-et-securite.md": {
+      "hash": "5875da90299e2858a47c66c2f249f203f1c191a85f3f74d9a348ebdf79a25a15",
+      "sectionKey": "api"
+    },
+    "docs/kodrudder/06-plan-de-developpement.md": {
+      "hash": "4404e06b704d09fb0984ef6f3c5ca661daed5703efbe2bd5457220a3594f5c15",
+      "sectionKey": "plan"
+    },
+    "docs/kodrudder/07-relecture.md": {
+      "hash": "a04be1427a5a82eec633f1edfc65b18ff69e4eb1ccf030f2ceb0db32be9b699d",
+      "sectionKey": "relecture"
+    },
+    "docs/kodrudder/schema.sql": {
+      "hash": "9b7761381a2c2bff2aabe049a55d5bc633229de4f720c8af9fd4a785c55f0d3d"
+    },
+    "docs/kodrudder/openapi.yaml": {
+      "hash": "71cd21d0e5ded46c19c60aba6473d434a5f0bdaab02c1dbe4aec2c1f05c09d6f"
+    },
+    "docs/kodrudder/tasks.json": {
+      "hash": "a984554b9fd65931733cefc4e73f9a7f0facddff5d5960242413174c3883728f"
+    },
+    "docs/kodrudder/acceptance.feature": {
+      "hash": "54f98c2fadf72eaef46e3076c504fdd471ec735413fc86f9afd094fb4192ee56"
+    },
+    "docs/kodrudder/decisions.md": {
+      "hash": "6d293c4209d11fcc410011eee36b8f7d3643b9af01f55896fa3fc8552756afed"
+    },
+    "docs/kodrudder/sources.md": {
+      "hash": "3cd32e930814786e1b09612a75ab2c743857e459bdab7bebd1c60fb1b5705f5c"
+    }
+  }
+}

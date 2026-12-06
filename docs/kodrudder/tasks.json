@@ -1,0 +1,734 @@
+{
+  "meta": {
+    "project": "Relais de webhooks Stripe et GitHub avec rejeu",
+    "projectId": "prj_mxbmmlin8691b6ae50a4",
+    "locale": "fr",
+    "generatedFrom": "kodrudder",
+    "updatedAt": "2026-12-06T10:27:56.368Z",
+    "warnings": []
+  },
+  "milestones": [
+    {
+      "id": "J1",
+      "title": "socle, configuration et base",
+      "tasks": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05"
+      ]
+    },
+    {
+      "id": "J2",
+      "title": "réception, signature et déduplication",
+      "tasks": [
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-09",
+        "T-10"
+      ]
+    },
+    {
+      "id": "J3",
+      "title": "retransmission, retry et reprise",
+      "tasks": [
+        "T-11",
+        "T-12",
+        "T-13",
+        "T-14",
+        "T-15"
+      ]
+    },
+    {
+      "id": "J4",
+      "title": "API d'administration et rejeu",
+      "tasks": [
+        "T-16",
+        "T-17",
+        "T-18",
+        "T-19"
+      ]
+    },
+    {
+      "id": "J5",
+      "title": "CLI et purge",
+      "tasks": [
+        "T-20",
+        "T-21",
+        "T-22"
+      ]
+    },
+    {
+      "id": "J6",
+      "title": "assemblage et vérification de bout en bout",
+      "tasks": [
+        "T-23",
+        "T-24",
+        "T-25"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "code": "T-01",
+      "title": "Initialiser le projet : `package.json`, `tsconfig.json` strict, `vitest.config.ts`, scripts npm",
+      "description": "Initialiser le projet : `package.json`, `tsconfig.json` strict, `vitest.config.ts`, scripts npm",
+      "status": "pending",
+      "dependencies": [],
+      "dependsOn": [],
+      "priority": "high",
+      "milestone": "J1",
+      "details": "Fichiers : racine\nPiège à éviter : Ne pas ajouter d'ORM ni de query builder",
+      "testStrategy": "`npx tsc --noEmit` et `npx vitest run` passent sur un test vide",
+      "acceptanceCriteria": [],
+      "rules": [],
+      "files": "racine"
+    },
+    {
+      "id": 2,
+      "code": "T-02",
+      "title": "Charger la configuration : fournisseurs et secrets, destinations (nom, URL, secret facultatif), jeton admin…",
+      "description": "Charger la configuration : fournisseurs et secrets, destinations (nom, URL, secret facultatif), jeton admin. Refuser de démarrer sans jeton. Avertir pour une destination sans secret",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J1",
+      "details": "Fichiers : `src/config.ts`, `test/config.test.ts`\nPiège à éviter : Ne jamais journaliser une valeur de secret",
+      "testStrategy": "Test : jeton absent lève une erreur explicite ; destination sans secret déclenche un avertissement",
+      "acceptanceCriteria": [
+        "CA-39"
+      ],
+      "rules": [
+        "RM-10"
+      ],
+      "files": "`src/config.ts`, `test/config.test.ts`"
+    },
+    {
+      "id": 3,
+      "code": "T-03",
+      "title": "Écrire `migrations/001_init.sql` avec le SQL de référence de la section Architecture, à l'identique",
+      "description": "Écrire `migrations/001_init.sql` avec le SQL de référence de la section Architecture, à l'identique",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J1",
+      "details": "Fichiers : `migrations/001_init.sql`\nPiège à éviter : Ne pas affaiblir les contraintes `CHECK` pour faciliter un test",
+      "testStrategy": "Test d'intégration : INSERT d'un `status` interdit, d'un `attempt_count = 7`, d'un `PENDING` sans `next_attempt_at` est refusé",
+      "acceptanceCriteria": [],
+      "rules": [],
+      "files": "`migrations/001_init.sql`"
+    },
+    {
+      "id": 4,
+      "code": "T-04",
+      "title": "Runner de migrations : applique les fichiers numérotés une seule fois, journal dans `schema_migrations`…",
+      "description": "Runner de migrations : applique les fichiers numérotés une seule fois, journal dans `schema_migrations`, idempotent",
+      "status": "in-progress",
+      "dependencies": [
+        3
+      ],
+      "dependsOn": [
+        "T-03"
+      ],
+      "priority": "high",
+      "milestone": "J1",
+      "details": "Fichiers : `src/migrate.ts`, `src/db.ts`, `test/migrate.test.ts`\nPiège à éviter : Une migration par transaction, sinon un échec laisse un schéma à moitié appliqué",
+      "testStrategy": "`npm run migrate` deux fois de suite : la seconde n'applique rien",
+      "acceptanceCriteria": [],
+      "rules": [],
+      "files": "`src/migrate.ts`, `src/db.ts`, `test/migrate.test.ts`"
+    },
+    {
+      "id": 5,
+      "code": "T-05",
+      "title": "Fixtures de test : base de test réinitialisée entre tests, horloge simulée disponible, helpers de signature…",
+      "description": "Fixtures de test : base de test réinitialisée entre tests, horloge simulée disponible, helpers de signature Stripe et GitHub",
+      "status": "in-progress",
+      "dependencies": [
+        4
+      ],
+      "dependsOn": [
+        "T-04"
+      ],
+      "priority": "medium",
+      "milestone": "J1",
+      "details": "Fichiers : `test/helpers/{db,sign}.ts`\nPiège à éviter : Le helper de signature calcule sur les octets, jamais sur un objet re-sérialisé",
+      "testStrategy": "Deux tests successifs partent d'une base vide",
+      "acceptanceCriteria": [],
+      "rules": [],
+      "files": "`test/helpers/{db,sign}.ts`"
+    },
+    {
+      "id": 6,
+      "code": "T-06",
+      "title": "Vérification Stripe : parse de l'en-tête (`t`, plusieurs `v1`), tolérance 300 s, HMAC-SHA256 de…",
+      "description": "Vérification Stripe : parse de l'en-tête (`t`, plusieurs `v1`), tolérance 300 s, HMAC-SHA256 de `t.corps_brut`, `timingSafeEqual`",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J2",
+      "details": "Fichiers : `src/signature/stripe.ts`, `test/signature-stripe.test.ts`\nPiège à éviter : `timingSafeEqual` lève une erreur si les longueurs diffèrent : tester la longueur avant, sans fuite",
+      "testStrategy": "`npx vitest run test/signature-stripe.test.ts` : valide, un caractère modifié, 301 s, deux `v1`, en-tête absent ou mal formé",
+      "acceptanceCriteria": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04"
+      ],
+      "rules": [
+        "RM-01",
+        "RM-04"
+      ],
+      "files": "`src/signature/stripe.ts`, `test/signature-stripe.test.ts`"
+    },
+    {
+      "id": 7,
+      "code": "T-07",
+      "title": "Vérification GitHub : préfixe `sha256=`, HMAC du corps brut, comparaison en temps constant",
+      "description": "Vérification GitHub : préfixe `sha256=`, HMAC du corps brut, comparaison en temps constant",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J2",
+      "details": "Fichiers : `src/signature/github.ts`, `test/signature-github.test.ts`\nPiège à éviter : Ne pas parser puis re-sérialiser le JSON avant le calcul",
+      "testStrategy": "Tests : en-tête absent, signature fausse, espaces différents dans le corps",
+      "acceptanceCriteria": [
+        "CA-05",
+        "CA-06"
+      ],
+      "rules": [
+        "RM-02"
+      ],
+      "files": "`src/signature/github.ts`, `test/signature-github.test.ts`"
+    },
+    {
+      "id": 8,
+      "code": "T-08",
+      "title": "Ingestion transactionnelle : insérer l'événement (`ON CONFLICT (provider, external_id) DO NOTHING`), puis…",
+      "description": "Ingestion transactionnelle : insérer l'événement (`ON CONFLICT (provider, external_id) DO NOTHING`), puis une livraison `PENDING` par destination avec `next_attempt_at = now()`. Doublon : aucune livraison",
+      "status": "in-progress",
+      "dependencies": [
+        4,
+        2
+      ],
+      "dependsOn": [
+        "T-04",
+        "T-02"
+      ],
+      "priority": "high",
+      "milestone": "J2",
+      "details": "Fichiers : `src/ingest.ts`, `test/ingest.test.ts`\nPiège à éviter : Ne pas faire SELECT puis INSERT : la course casse CA-11",
+      "testStrategy": "Test sur base réelle : deux appels parallèles donnent une ligne d'événement ; sans destination, aucune livraison",
+      "acceptanceCriteria": [
+        "CA-09",
+        "CA-11",
+        "CA-15",
+        "CA-17"
+      ],
+      "rules": [
+        "RM-03",
+        "RM-05"
+      ],
+      "files": "`src/ingest.ts`, `test/ingest.test.ts`"
+    },
+    {
+      "id": 9,
+      "code": "T-09",
+      "title": "Routes de webhooks : parseur `Buffer` limité à 1 Mo. Ordre de la table de décision : 413, signature…",
+      "description": "Routes de webhooks : parseur `Buffer` limité à 1 Mo. Ordre de la table de décision : 413, signature, fraîcheur, identifiant, déduplication, écriture. Stripe : `id` lu dans le JSON du corps. GitHub : `X-GitHub-Delivery`. Corrige EC-03, EC-04",
+      "status": "in-progress",
+      "dependencies": [
+        6,
+        7,
+        8
+      ],
+      "dependsOn": [
+        "T-06",
+        "T-07",
+        "T-08"
+      ],
+      "priority": "high",
+      "milestone": "J2",
+      "details": "Fichiers : `src/app.ts`, `test/webhooks.test.ts`\nPiège à éviter : Rejeter 413 avant tout calcul de signature ; ne pas répondre 2xx avant le COMMIT",
+      "testStrategy": "`npx vitest run test/webhooks.test.ts` : un test par ligne de la table, dont 413 sur 2 Mo avec signature quelconque (corrige EC-03), corps Stripe non JSON ou sans `id` en 400 (corrige EC-04), signature invalide sur doublon en 400/401 (corrige EC-05)",
+      "acceptanceCriteria": [
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
+        "CA-05",
+        "CA-06",
+        "CA-07",
+        "CA-08",
+        "CA-09",
+        "CA-10",
+        "CA-11",
+        "CA-12",
+        "CA-14",
+        "CA-38"
+      ],
+      "rules": [
+        "RM-01",
+        "RM-02",
+        "RM-03",
+        "RM-04",
+        "RM-10"
+      ],
+      "files": "`src/app.ts`, `test/webhooks.test.ts`"
+    },
+    {
+      "id": 10,
+      "code": "T-10",
+      "title": "Panne d'écriture : toute erreur de transaction renvoie 500 sans livraison tentée",
+      "description": "Panne d'écriture : toute erreur de transaction renvoie 500 sans livraison tentée",
+      "status": "in-progress",
+      "dependencies": [
+        9
+      ],
+      "dependsOn": [
+        "T-09"
+      ],
+      "priority": "medium",
+      "milestone": "J2",
+      "details": "Fichiers : `src/app.ts`, `test/webhooks-failure.test.ts`\nPiège à éviter : Aucun appel au dispatcher dans le chemin de la requête",
+      "testStrategy": "Test : `pool.query` forcé en erreur donne 500 ; destination bloquée 30 s, la réponse part avant toute tentative",
+      "acceptanceCriteria": [
+        "CA-12",
+        "CA-13"
+      ],
+      "rules": [
+        "RM-04"
+      ],
+      "files": "`src/app.ts`, `test/webhooks-failure.test.ts`"
+    },
+    {
+      "id": 11,
+      "code": "T-11",
+      "title": "Calcul du délai : base 10 s, facteur 2, jitter ±20 %, fonction pure avec source d'aléa injectable",
+      "description": "Calcul du délai : base 10 s, facteur 2, jitter ±20 %, fonction pure avec source d'aléa injectable",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J3",
+      "details": "Fichiers : `src/dispatcher.ts` (`nextDelay`), `test/backoff.test.ts`\nPiège à éviter : Appliquer le jitter au délai nominal, jamais cumulé d'une tentative à l'autre",
+      "testStrategy": "Test : délais nominaux 10, 20, 40, 80, 160 s ; bornes du jitter respectées",
+      "acceptanceCriteria": [
+        "CA-18",
+        "CA-19"
+      ],
+      "rules": [
+        "RM-06"
+      ],
+      "files": "`src/dispatcher.ts` (`nextDelay`), `test/backoff.test.ts`"
+    },
+    {
+      "id": 12,
+      "code": "T-12",
+      "title": "Signature sortante : `X-Relay-Timestamp` frais, `X-Relay-Signature` = HMAC-SHA256(secret_destination…",
+      "description": "Signature sortante : `X-Relay-Timestamp` frais, `X-Relay-Signature` = HMAC-SHA256(secret_destination, `timestamp + \".\" + corps brut`) en hexadécimal. Corrige EC-06",
+      "status": "in-progress",
+      "dependencies": [
+        1
+      ],
+      "dependsOn": [
+        "T-01"
+      ],
+      "priority": "medium",
+      "milestone": "J3",
+      "details": "Fichiers : `src/dispatcher.ts` (`signOutgoing`), `test/outgoing-signature.test.ts`\nPiège à éviter : Ne pas recopier les en-têtes fournisseur d'origine (RM-07)",
+      "testStrategy": "Test : le HMAC recalculé côté test égale l'en-tête ; deux tentatives, deux horodatages distincts ; sans secret, aucun en-tête de signature",
+      "acceptanceCriteria": [
+        "CA-22",
+        "CA-23"
+      ],
+      "rules": [
+        "RM-07"
+      ],
+      "files": "`src/dispatcher.ts` (`signOutgoing`), `test/outgoing-signature.test.ts`"
+    },
+    {
+      "id": 13,
+      "code": "T-13",
+      "title": "Dispatcher : sélectionner les livraisons dues (`FOR UPDATE SKIP LOCKED`). Dans la même transaction et avant…",
+      "description": "Dispatcher : sélectionner les livraisons dues (`FOR UPDATE SKIP LOCKED`). Dans la même transaction et avant l'appel HTTP, incrémenter `attempt_count` et poser `next_attempt_at` (corrige EC-07). Envoyer avec timeout 10 s. 2xx : `DELIVERED`. Autre résultat : échec, `last_status_code` et `last_error` renseignés",
+      "status": "in-progress",
+      "dependencies": [
+        8,
+        11,
+        12
+      ],
+      "dependsOn": [
+        "T-08",
+        "T-11",
+        "T-12"
+      ],
+      "priority": "high",
+      "milestone": "J3",
+      "details": "Fichiers : `src/dispatcher.ts`, `test/dispatcher.test.ts`\nPiège à éviter : Ne pas tenir la transaction ouverte pendant l'appel HTTP : verrou long",
+      "testStrategy": "`npx vitest run test/dispatcher.test.ts` avec `vi.useFakeTimers` : 500 puis 200 donne `DELIVERED` après environ 10 s ; 404 compté en échec ; destination muette interrompue à 10 s",
+      "acceptanceCriteria": [
+        "CA-16",
+        "CA-18",
+        "CA-20",
+        "CA-21"
+      ],
+      "rules": [
+        "RM-05",
+        "RM-06"
+      ],
+      "files": "`src/dispatcher.ts`, `test/dispatcher.test.ts`"
+    },
+    {
+      "id": 14,
+      "code": "T-14",
+      "title": "Épuisement : après la 6e tentative échouée, statut `FAILED`, aucune 7e tentative. Destinations indépendantes",
+      "description": "Épuisement : après la 6e tentative échouée, statut `FAILED`, aucune 7e tentative. Destinations indépendantes",
+      "status": "in-progress",
+      "dependencies": [
+        13
+      ],
+      "dependsOn": [
+        "T-13"
+      ],
+      "priority": "medium",
+      "milestone": "J3",
+      "details": "Fichiers : `src/dispatcher.ts`, `test/dispatcher-exhaust.test.ts`\nPiège à éviter : `deliveries_failed_chk` exige `attempt_count = 6` : ne passer à `FAILED` qu'à ce seuil",
+      "testStrategy": "Test : écarts 10, 20, 40, 80, 160 s puis `FAILED` ; avec deux destinations, l'une `DELIVERED`, l'autre `FAILED`",
+      "acceptanceCriteria": [
+        "CA-16",
+        "CA-19"
+      ],
+      "rules": [
+        "RM-05",
+        "RM-06"
+      ],
+      "files": "`src/dispatcher.ts`, `test/dispatcher-exhaust.test.ts`"
+    },
+    {
+      "id": 15,
+      "code": "T-15",
+      "title": "Boucle de planification : `setTimeout` interrogeant les échéances, démarrée par `main.ts`. Au démarrage…",
+      "description": "Boucle de planification : `setTimeout` interrogeant les échéances, démarrée par `main.ts`. Au démarrage, reprise des `PENDING` échus sans nouvel appel du fournisseur",
+      "status": "in-progress",
+      "dependencies": [
+        13,
+        14
+      ],
+      "dependsOn": [
+        "T-13",
+        "T-14"
+      ],
+      "priority": "medium",
+      "milestone": "J3",
+      "details": "Fichiers : `src/dispatcher.ts` (`start`, `stop`), `src/main.ts`, `test/recovery.test.ts`\nPiège à éviter : Une seule boucle par processus ; toujours arrêter le timer en fin de test",
+      "testStrategy": "Test sur base réelle : livraisons `PENDING` échues, nouvelle instance du dispatcher, tentatives exécutées. Arrêt en pleine tentative : la tentative reste comptée",
+      "acceptanceCriteria": [
+        "CA-24"
+      ],
+      "rules": [
+        "RM-08"
+      ],
+      "files": "`src/dispatcher.ts` (`start`, `stop`), `src/main.ts`, `test/recovery.test.ts`"
+    },
+    {
+      "id": 16,
+      "code": "T-16",
+      "title": "Garde d'authentification : hook Fastify sur `/admin/*`, `Authorization: Bearer`, comparaison en temps constant",
+      "description": "Garde d'authentification : hook Fastify sur `/admin/*`, `Authorization: Bearer`, comparaison en temps constant",
+      "status": "pending",
+      "dependencies": [
+        9
+      ],
+      "dependsOn": [
+        "T-09"
+      ],
+      "priority": "high",
+      "milestone": "J4",
+      "details": "Fichiers : `src/admin/routes.ts`, `test/admin-auth.test.ts`\nPiège à éviter : Ne pas appliquer le hook aux routes `/webhooks/*`",
+      "testStrategy": "Test : jeton absent ou faux 401, valide 2xx ; jeton admin sur `/webhooks/stripe` sans signature valide : 400",
+      "acceptanceCriteria": [
+        "CA-36",
+        "CA-37",
+        "CA-38"
+      ],
+      "rules": [
+        "RM-10"
+      ],
+      "files": "`src/admin/routes.ts`, `test/admin-auth.test.ts`"
+    },
+    {
+      "id": 17,
+      "code": "T-17",
+      "title": "`GET /admin/events` : filtres `provider`, `status` agrégé, `from`, `to`, `limit` (50 par défaut, 200 max…",
+      "description": "`GET /admin/events` : filtres `provider`, `status` agrégé, `from`, `to`, `limit` (50 par défaut, 200 max, H). Statut agrégé calculé par `GROUP BY`, non stocké",
+      "status": "pending",
+      "dependencies": [
+        16,
+        8
+      ],
+      "dependsOn": [
+        "T-16",
+        "T-08"
+      ],
+      "priority": "medium",
+      "milestone": "J4",
+      "details": "Fichiers : `src/admin/routes.ts`, `test/admin-list.test.ts`\nPiège à éviter : Requêtes paramétrées uniquement ; valeur de filtre invalide : 400",
+      "testStrategy": "Test : 3 événements dont 2 Stripe donnent 2 résultats ; `status=FAILED` ne renvoie que les événements en échec ; plage de dates respectée",
+      "acceptanceCriteria": [
+        "CA-25",
+        "CA-26",
+        "CA-27"
+      ],
+      "rules": [
+        "RM-05",
+        "RM-12"
+      ],
+      "files": "`src/admin/routes.ts`, `test/admin-list.test.ts`"
+    },
+    {
+      "id": 18,
+      "code": "T-18",
+      "title": "`GET /admin/events/:id` : événement et tableau de livraisons, sans secret ni en-tête de signature. Inconnu…",
+      "description": "`GET /admin/events/:id` : événement et tableau de livraisons, sans secret ni en-tête de signature. Inconnu : 404",
+      "status": "pending",
+      "dependencies": [
+        16
+      ],
+      "dependsOn": [
+        "T-16"
+      ],
+      "priority": "medium",
+      "milestone": "J4",
+      "details": "Fichiers : `src/admin/routes.ts`, `test/admin-show.test.ts`\nPiège à éviter : Le champ `headers` stocké ne doit jamais contenir `Stripe-Signature` ni `X-Hub-Signature-256` : filtrer à l'ingestion (RM-12)",
+      "testStrategy": "Test : le JSON ne contient ni secret ni `signature` ; événement sans livraison : tableau vide, statut `DELIVERED`",
+      "acceptanceCriteria": [
+        "CA-17",
+        "CA-26",
+        "CA-28"
+      ],
+      "rules": [
+        "RM-05",
+        "RM-12"
+      ],
+      "files": "`src/admin/routes.ts`, `test/admin-show.test.ts`"
+    },
+    {
+      "id": 19,
+      "code": "T-19",
+      "title": "`POST /admin/events/:id/replay` : `UPDATE` vers `PENDING`, compteur à 0, `next_attempt_at = now()`. Option…",
+      "description": "`POST /admin/events/:id/replay` : `UPDATE` vers `PENDING`, compteur à 0, `next_attempt_at = now()`. Option `destination`. Destination absente de la config : 409. Événement inconnu : 404. Livraison `PENDING` déjà due : compteur remis à 0, une seule tentative exécutée (corrige EC-02)",
+      "status": "pending",
+      "dependencies": [
+        16,
+        13
+      ],
+      "dependsOn": [
+        "T-16",
+        "T-13"
+      ],
+      "priority": "medium",
+      "milestone": "J4",
+      "details": "Fichiers : `src/admin/routes.ts`, `test/admin-replay.test.ts`\nPiège à éviter : Un `UPDATE` unique et atomique : pas de lecture puis écriture qui ouvre une tentative parallèle",
+      "testStrategy": "Test : deux `FAILED` rejouées avec le corps d'origine ; rejeu ciblé sur A ; rejeu d'une `PENDING` due : exactement une requête sortante",
+      "acceptanceCriteria": [
+        "CA-29",
+        "CA-30",
+        "CA-31",
+        "CA-32",
+        "CA-33"
+      ],
+      "rules": [
+        "RM-09"
+      ],
+      "files": "`src/admin/routes.ts`, `test/admin-replay.test.ts`"
+    },
+    {
+      "id": 20,
+      "code": "T-20",
+      "title": "CLI `ea list` : options `--provider`, `--status`, `--from`, `--to`, `--limit` (corrige EC-08), `--json`…",
+      "description": "CLI `ea list` : options `--provider`, `--status`, `--from`, `--to`, `--limit` (corrige EC-08), `--json`. Tableau lisible sur 80 colonnes, le mot du statut toujours affiché",
+      "status": "pending",
+      "dependencies": [
+        17
+      ],
+      "dependsOn": [
+        "T-17"
+      ],
+      "priority": "medium",
+      "milestone": "J5",
+      "details": "Fichiers : `src/cli/ea.ts`, `test/cli-list.test.ts`\nPiège à éviter : La CLI passe uniquement par l'API, jamais par `pg`",
+      "testStrategy": "Test : serveur Fastify réel, sortie contient les lignes attendues, code 0 ; liste vide : « aucun événement », code 0",
+      "acceptanceCriteria": [
+        "CA-34"
+      ],
+      "rules": [
+        "RM-10"
+      ],
+      "files": "`src/cli/ea.ts`, `test/cli-list.test.ts`"
+    },
+    {
+      "id": 21,
+      "code": "T-21",
+      "title": "CLI `ea show <id>` et `ea replay <id> [--destination X]` : une ligne par livraison remise en `PENDING`",
+      "description": "CLI `ea show <id>` et `ea replay <id> [--destination X]` : une ligne par livraison remise en `PENDING`",
+      "status": "pending",
+      "dependencies": [
+        18,
+        19
+      ],
+      "dependsOn": [
+        "T-18",
+        "T-19"
+      ],
+      "priority": "medium",
+      "milestone": "J5",
+      "details": "Fichiers : `src/cli/ea.ts`, `test/cli-show-replay.test.ts`\nPiège à éviter : Lire le jeton et l'URL de l'API dans l'environnement ; aucun argument secret en ligne de commande",
+      "testStrategy": "Test : identifiant inconnu donne un message et un code différent de 0 ; 409, 401 : message avec cause et code non nul",
+      "acceptanceCriteria": [
+        "CA-34",
+        "CA-35"
+      ],
+      "rules": [
+        "RM-09",
+        "RM-10"
+      ],
+      "files": "`src/cli/ea.ts`, `test/cli-show-replay.test.ts`"
+    },
+    {
+      "id": 22,
+      "code": "T-22",
+      "title": "Purge : suppression des événements de plus de 30 jours sans livraison `PENDING` (requête de la section…",
+      "description": "Purge : suppression des événements de plus de 30 jours sans livraison `PENDING` (requête de la section Architecture), exécution quotidienne par minuteur",
+      "status": "pending",
+      "dependencies": [
+        4
+      ],
+      "dependsOn": [
+        "T-04"
+      ],
+      "priority": "medium",
+      "milestone": "J5",
+      "details": "Fichiers : `src/purge.ts`, `test/purge.test.ts`\nPiège à éviter : Calculer l'âge sur `received_at` en base (`now()`), pas sur l'horloge Node",
+      "testStrategy": "Test sur base réelle : 31 jours supprimé avec ses livraisons (cascade) ; 29 jours conservé ; 31 jours avec une `PENDING` conservé",
+      "acceptanceCriteria": [
+        "CA-40",
+        "CA-41",
+        "CA-42"
+      ],
+      "rules": [
+        "RM-11"
+      ],
+      "files": "`src/purge.ts`, `test/purge.test.ts`"
+    },
+    {
+      "id": 23,
+      "code": "T-23",
+      "title": "Assembler `main.ts` : config, migrations, Fastify, dispatcher, purge. Arrêt propre sur SIGTERM (timers…",
+      "description": "Assembler `main.ts` : config, migrations, Fastify, dispatcher, purge. Arrêt propre sur SIGTERM (timers arrêtés, pool fermé)",
+      "status": "in-progress",
+      "dependencies": [
+        15,
+        21,
+        22
+      ],
+      "dependsOn": [
+        "T-15",
+        "T-21",
+        "T-22"
+      ],
+      "priority": "high",
+      "milestone": "J6",
+      "details": "Fichiers : `src/main.ts`\nPiège à éviter : Appliquer les migrations avant d'écouter, jamais en parallèle",
+      "testStrategy": "`npm start` démarre ; sans jeton le processus quitte avec une erreur",
+      "acceptanceCriteria": [
+        "CA-24",
+        "CA-39"
+      ],
+      "rules": [
+        "RM-08",
+        "RM-10"
+      ],
+      "files": "`src/main.ts`"
+    },
+    {
+      "id": 24,
+      "code": "T-24",
+      "title": "Test de bout en bout : un événement Stripe signé, deux destinations simulées, une défaillante, rejeu CLI…",
+      "description": "Test de bout en bout : un événement Stripe signé, deux destinations simulées, une défaillante, rejeu CLI jusqu'à `DELIVERED`",
+      "status": "pending",
+      "dependencies": [
+        23
+      ],
+      "dependsOn": [
+        "T-23"
+      ],
+      "priority": "medium",
+      "milestone": "J6",
+      "details": "Fichiers : `test/e2e.test.ts`\nPiège à éviter : Horloge simulée pour les délais, jamais d'attente réelle",
+      "testStrategy": "`npx vitest run test/e2e.test.ts` passe",
+      "acceptanceCriteria": [
+        "CA-01",
+        "CA-16",
+        "CA-29",
+        "CA-34"
+      ],
+      "rules": [
+        "RM-01",
+        "RM-04",
+        "RM-05",
+        "RM-06",
+        "RM-09",
+        "RM-10"
+      ],
+      "files": "`test/e2e.test.ts`"
+    },
+    {
+      "id": 25,
+      "code": "T-25",
+      "title": "README d'installation : variables d'environnement, lancement, limites connues (un seul processus, doublon…",
+      "description": "README d'installation : variables d'environnement, lancement, limites connues (un seul processus, doublon au-delà de 30 jours)",
+      "status": "in-progress",
+      "dependencies": [
+        23
+      ],
+      "dependsOn": [
+        "T-23"
+      ],
+      "priority": "medium",
+      "milestone": "J6",
+      "details": "Fichiers : `README.md`\nPiège à éviter : Documenter honnêtement les hypothèses (H) non vérifiées",
+      "testStrategy": "Un lecteur lance la base, migre, démarre et exécute `ea list` en suivant le texte",
+      "acceptanceCriteria": [],
+      "rules": [],
+      "files": "`README.md`"
+    }
+  ]
+}

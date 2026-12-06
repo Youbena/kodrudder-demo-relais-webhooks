@@ -1,0 +1,21 @@
+### Écarts
+
+| ID | Gravité | Où | Problème | Correction |
+|---|---|---|---|---|
+| EC-01 | Haute | Cadrage D-04 vs D-06 ; Architecture (modèle de données) | D-04 propose « SQLite ou PostgreSQL » (source Utilisateur), D-06 tranche PostgreSQL. La décision D-04 reste contradictoire telle qu'écrite. | Réécrire D-04 : « Un seul serveur ou conteneur, PostgreSQL, tentatives gérées dans le processus. » |
+| EC-02 | Haute | RM-09 et RM-06 vs `deliveries_failed_chk` | `FAILED` exige `attempt_count = 6`, mais l'arrêt en pleine tentative ou tout autre chemin vers `FAILED` n'est pas défini. Surtout, un rejeu d'une livraison `PENDING` en cours de retry remet le compteur à 0 : cohérent, mais CA-31 ne précise pas si le compteur est remis à 0 pour une livraison `PENDING`. | Ajouter à RM-09 : « Rejeu d'une `PENDING` : compteur remis à 0, `next_attempt_at = now()`, une seule tentative exécutée. » Compléter CA-31 en conséquence. |
+| EC-03 | Haute | RM-04 vs Architecture (Fastify, limite 1 Mo) et CA-14 | RM-04 ordonne la signature avant le rejet 413, mais CA-14 décrit un corps de 2 Mo « valide en signature », ce qui implique de lire 2 Mo avant de répondre 413. Le `bodyLimit` Fastify rejette avant tout calcul de signature. L'ordre de la table de décision n'inclut pas le 413. | Ajouter une ligne 0 à la table de décision : « corps > 1 Mo : 413, rien n'est écrit, avant la vérification de signature ». Reformuler CA-14 : « corps de 2 Mo, signature quelconque : 413 ». |
+| EC-04 | Moyenne | RM-02 vs table de décision ligne 1 et CA-08 | RM-03 : « identifiant absent : 400 ». Or l'identifiant GitHub est un en-tête (`X-GitHub-Delivery`) et l'identifiant Stripe est dans le corps JSON (`event.id`). Si le corps Stripe est illisible, RM-01 et RM-03 ne disent pas quelle erreur renvoyer (JSON invalide). CA-08 ne teste que GitHub. | Ajouter à RM-03 : « Corps Stripe non JSON ou sans `id` : 400. » Ajouter un CA Stripe sans `id`. |
+| EC-05 | Moyenne | CA-10 | Réponse « 400 ou 401 » : critère non vérifiable. | Remplacer par « 400 (Stripe) ou 401 (GitHub) », conformément à la table ligne 1. |
+| EC-06 | Moyenne | RM-07 et Cadrage D-10 vs API | Le format exact de `X-Relay-Signature` (données signées : `timestamp.corps` ?) n'est défini nulle part, alors que CA-22 exige une signature « valide pour ce corps ». | Préciser dans RM-07 : « signature = HMAC-SHA256(secret_destination, `X-Relay-Timestamp` + "." + corps brut), en hexadécimal ». |
+| EC-07 | Moyenne | Architecture, `deliveries_attempts_chk` vs RM-08 | « Arrêt en pleine tentative : la tentative est comptée » : le compteur doit être incrémenté avant l'envoi, sinon la reprise peut dépasser 6 tentatives. Le dispatcher ne dit pas quand `attempt_count` est incrémenté. | Préciser dans le composant dispatcher : « incrémenter `attempt_count` et poser `next_attempt_at` dans la même transaction, avant l'appel HTTP ». |
+| EC-08 | Faible | Écrans S-03 / API `GET /admin/events` | La CLI propose `--json` (H) et un message « aucun événement », mais `limit` (H) n'a pas d'option CLI ni de CA. | Ajouter l'option `--limit` à `ea list`, ou retirer `limit` de l'API. |
+| EC-09 | Faible | Hors périmètre X-04 vs RM-11 | RM-11 accepte qu'un doublon tardif (> 30 jours) soit retraité : en contradiction avec S-02 (0 doublon). | Borner S-02 : « 0 doublon dans la fenêtre de 30 jours ». |
+
+### Hypothèses à vérifier en premier
+
+| Hypothèse | Risque | Vérification |
+|---|---|---|
+| D-10 : les destinations internes acceptent la signature `X-Relay-*` (et non les en-têtes fournisseur d'origine) | Les services internes existants vérifient peut-être déjà la signature Stripe/GitHub, ce qui casserait la livraison | Interroger chaque équipe destinataire sur sa méthode d'authentification actuelle |
+| GitHub ne renvoie pas automatiquement (D-08, sécurité) | Si faux, la réponse 500 au fournisseur ne garantit pas la reprise ; si vrai, une panne de base de plus de 10 s perd l'événement | Relire la documentation GitHub sur les échecs de livraison et tester une panne |
+| Un seul processus (RM-08) avec `FOR UPDATE SKIP LOCKED` | Un déploiement avec deux instances (rolling update) crée des tentatives parallèles ou des pertes | Vérifier la stratégie de déploiement ; sinon documenter l'arrêt avant démarrage |

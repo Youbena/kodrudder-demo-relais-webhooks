@@ -1,0 +1,104 @@
+openapi: "3.1.0"
+info:
+  title: "Relais de webhooks Stripe et GitHub avec rejeu"
+  version: "0.1.0"
+  description: "Contrat minimal généré par Kodrudder à partir du tableau d'API du dossier. Les schémas de données ne sont pas détaillés : voir schema.sql."
+servers:
+  - url: "sha256="
+paths:
+  "/admin/events":
+    get:
+      operationId: "get_admin_events"
+      summary: "GET /admin/events → : `{ items: [{ id, provider, external_id, received_at, status }] }`, `status` étant le statut agrégé"
+      description: "Rôle autorisé : Administration (jeton)\nEntrée : Query : `provider` (`stripe` ou `github`), `status` (`PENDING`, `DELIVERED`, `FAILED`), `from`, `to` (dates ISO 8601), `limit` (H : 50 par défaut, 200 max)\nSortie : 200 : `{ items: [{ id, provider, external_id, received_at, status }] }`, `status` étant le statut agrégé\nRéférences : RM-05, RM-12"
+      responses:
+        "200":
+          description: ": `{ items: [{ id, provider, external_id, received_at, status }] }`, `status` étant le statut agrégé"
+        "400":
+          description: "filtre invalide"
+        "401":
+          description: "Erreur"
+      x-kodrudder-role: "Administration (jeton)"
+      x-kodrudder-refs: "RM-05, RM-12"
+  "/admin/events/:id":
+    get:
+      operationId: "get_admin_events_id"
+      summary: "GET /admin/events/:id → : événement + `deliveries: [{ destination, status, attempt_count, next_attempt_at…"
+      description: "Rôle autorisé : Administration (jeton)\nEntrée : Chemin : `id`\nSortie : 200 : événement + `deliveries: [{ destination, status, attempt_count, next_attempt_at, last_status_code, last_error }]` ; aucun secret, aucun en-tête de signature\nRéférences : RM-05, RM-12"
+      responses:
+        "200":
+          description: ": événement + `deliveries: [{ destination, status, attempt_count, next_attempt_at, last_status_code, last_error }]` ; aucun secret, aucun en-tête de signature"
+        "401":
+          description: "Erreur"
+        "404":
+          description: "Erreur"
+      x-kodrudder-role: "Administration (jeton)"
+      x-kodrudder-refs: "RM-05, RM-12"
+  "/admin/events/:id/replay":
+    post:
+      operationId: "post_admin_events_id_replay"
+      summary: "POST /admin/events/:id/replay → : `{ replayed: [{ destination, status: \"PENDING\" }] }`"
+      description: "Rôle autorisé : Administration (jeton)\nEntrée : Chemin : `id`. Query facultative : `destination`\nSortie : 200 : `{ replayed: [{ destination, status: \"PENDING\" }] }`\nRéférences : RM-09"
+      requestBody:
+        description: "Chemin : `id`. Query facultative : `destination`"
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: ": `{ replayed: [{ destination, status: \"PENDING\" }] }`"
+        "401":
+          description: "Erreur"
+        "404":
+          description: "événement inconnu"
+        "409":
+          description: "destination retirée de la configuration"
+      x-kodrudder-role: "Administration (jeton)"
+      x-kodrudder-refs: "RM-09"
+  "/webhooks/stripe":
+    post:
+      operationId: "post_webhooks_stripe"
+      summary: "POST /webhooks/stripe → sans corps utile"
+      description: "Rôle autorisé : Fournisseur (signature `Stripe-Signature`, pas de jeton)\nEntrée : Corps brut, `Stripe-Signature`. Limite 1 Mo\nSortie : 200 sans corps utile\nRéférences : RM-01, RM-03, RM-04"
+      requestBody:
+        description: "Corps brut, `Stripe-Signature`. Limite 1 Mo"
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "sans corps utile"
+        "400":
+          description: "signature, horodatage ou identifiant invalide"
+        "413":
+          description: "Erreur"
+        "500":
+          description: "Erreur"
+      x-kodrudder-role: "Fournisseur (signature `Stripe-Signature`, pas de jeton)"
+      x-kodrudder-refs: "RM-01, RM-03, RM-04"
+  "/webhooks/github":
+    post:
+      operationId: "post_webhooks_github"
+      summary: "POST /webhooks/github → sans corps utile"
+      description: "Rôle autorisé : Fournisseur (signature `X-Hub-Signature-256`, pas de jeton)\nEntrée : Corps brut, `X-Hub-Signature-256`, `X-GitHub-Delivery`. Limite 1 Mo\nSortie : 200 sans corps utile\nRéférences : RM-02, RM-03, RM-04"
+      requestBody:
+        description: "Corps brut, `X-Hub-Signature-256`, `X-GitHub-Delivery`. Limite 1 Mo"
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "sans corps utile"
+        "400":
+          description: "identifiant absent"
+        "401":
+          description: "signature absente ou fausse"
+        "413":
+          description: "Erreur"
+        "500":
+          description: "Erreur"
+      x-kodrudder-role: "Fournisseur (signature `X-Hub-Signature-256`, pas de jeton)"
+      x-kodrudder-refs: "RM-02, RM-03, RM-04"
