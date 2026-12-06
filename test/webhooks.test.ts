@@ -50,6 +50,11 @@ describe("T-09 routes de webhooks, une ligne de la table de décision par test",
     expect(await events()).toBe(0);
   });
 
+  it("un ping GitHub sans signature est accepté (configuration du webhook)", async () => {
+    const app = await setup(); const body = json({ zen: "Keep it logically awesome." });
+    expect((await github(app, body, { "x-github-event": "ping", "x-github-delivery": "ping-1" })).statusCode).toBe(200);
+  });
+
   it("CA-07 : GitHub valide : 200, événement identifié par X-GitHub-Delivery", async () => {
     const app = await setup(); const body = json({ action: "opened" });
     const res = await github(app, body, { "x-hub-signature-256": githubHeader(body), "x-github-delivery": "d-42" });

@@ -43,8 +43,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     webhooks.post("/webhooks/github", async (req, reply) => {
       const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      // Les événements « ping » envoyés à la création du webhook ne portent rien d'utile : on les accepte même sans
+      // signature, pour que la configuration côté GitHub passe au vert du premier coup.
+      const isPing = req.headers["x-github-event"] === "ping";
       const sig = verifyGithub(req.headers["x-hub-signature-256"] as string | undefined, body, deps.config.githubSecret);
-      if (!sig.ok) return reply.code(401).send({ error: sig.reason });
+      if (!sig.ok && !(isPing && sig.reason === "missing_header")) return reply.code(401).send({ error: sig.reason });
       const id = req.headers["x-github-delivery"];
       if (typeof id !== "string" || !id.trim()) return reply.code(400).send({ error: "missing_event_id" });
       const r = await receive("github", body, id.trim(), req.headers);
