@@ -7,7 +7,7 @@ Ce dépôt montre [Kodrudder](https://kodrudder.com) sur un vrai projet, de bout
 3. **Vérifier.** L'application GitHub Kodrudder compare chaque pull request au dossier. Elle publie un commentaire (tâches avancées, critères couverts, écarts) et une vérification « Kodrudder ». Avec l'analyse détaillée, une règle que le code contredit devient un écart bloquant.
 4. **Suivre.** À chaque fusion dans `main`, l'avancement constaté dans le code est reporté dans le dossier.
 
-Les pull requests de ce dépôt sont réelles, y compris celles que Kodrudder bloque.
+Les pull requests de ce dépôt sont réelles, y compris celles que Kodrudder bloque : la [PR n° 2](https://github.com/Youbena/kodrudder-demo-relais-webhooks/pull/2) accepte un « ping » GitHub sans signature, ce qui contredit la règle RM-02. La vérification échoue, et le commentaire cite la règle et la ligne de code.
 
 ## Le relais
 
@@ -17,7 +17,7 @@ Il reçoit les événements Stripe (`POST /webhooks/stripe`) et GitHub (`POST /w
 |---|---|---|
 | J1 | Socle, configuration, migrations (T-01 à T-05) | Fait |
 | J2 | Réception, signatures, déduplication (T-06 à T-10) | Fait |
-| J3 | Retransmission, retry, reprise (T-11 à T-15) | Pull request |
+| J3 | Retransmission, retry, reprise (T-11 à T-15) | Fait ([PR n° 1](https://github.com/Youbena/kodrudder-demo-relais-webhooks/pull/1), vérification verte) |
 | J4 à J6 | Administration et rejeu, CLI et purge, assemblage | À venir |
 
 ## Lancer
